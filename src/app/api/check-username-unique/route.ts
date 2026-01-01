@@ -82,7 +82,7 @@ const queryParams = {
     
           return Response.json({
             success: true,
-            message: "username is unique"
+            message: "Username is unique"
         }, { status: 200 })
 
     } catch (error) {

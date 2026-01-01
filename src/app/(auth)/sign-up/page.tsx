@@ -1,112 +1,178 @@
-'use client';
+'use client'
+import React, { useEffect, useState } from 'react'
+import * as z from "zod"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { Controller, SubmitHandler, useForm } from "react-hook-form"
+import { useDebounceValue } from 'usehooks-ts'
+import { toast } from "sonner"
+import { useRouter } from 'next/navigation'
+import { signUpSchema } from '@/src/Schemas/signUpSchema'
+import axios, { AxiosError } from "axios"
+import { ApiRespone } from '@/src/types/ApiRespone'
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/src/components/ui/form'
+import { Input } from '@/src/components/ui/input'
+import { Button } from '@/src/components/ui/button'
+import { Loader2 } from 'lucide-react'
+import Link from 'next/link'
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+const page = () => {
+  const [username, setUsername] = useState('')
+  const [usernameMessage, setUsernameMesaage] = useState('')
+  const [isCheckingUsername, setIsCheckingUsername] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
-export default function SignUpPage() {
-    const [username, setUsername] = useState('');
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [message, setMessage] = useState('');
-    const [isSuccess, setIsSuccess] = useState(false);
-    const router = useRouter();
+  const [debouncedUsername, setdebouncedUsername] = useDebounceValue(username, 500)
+  const router = useRouter()
+  //*form
+  const form = useForm<z.infer<typeof signUpSchema>>({
+    resolver: zodResolver(signUpSchema),
+    defaultValues: {
+      username: "",
+      email: "",
+      password: ""
+    }
+  })
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setIsSubmitting(true);
-        setMessage('');
-        setIsSuccess(false);
-
+  useEffect(() => {
+    const checkUsernameUnique = async () => {
+      if (debouncedUsername) {
+        setIsCheckingUsername(true)
+        setUsernameMesaage('')
         try {
-            const response = await fetch('/api/sign-up', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ username, email, password }),
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || 'Something went wrong');
-            }
-
-            setMessage(data.message);
-            setIsSuccess(true);
-
-        } catch (error: any) {
-            setMessage(error.message);
-            setIsSuccess(false);
-        } finally {
-            setIsSubmitting(false);
+          const res = await axios.get(`/api/check-username-unique?username=${debouncedUsername}`)
+          console.log(res)
+          console.log("response message",res.data.message)
+          
+          setUsernameMesaage(res.data.message)
+        } catch (error) {
+          const axiosError = error as AxiosError<ApiRespone>;
+          setUsernameMesaage(axiosError.response?.data.message ??
+            "Error checking Username")
         }
-    };
+        finally {
+          setIsCheckingUsername(false)
+        }
 
-    return (
-        <div className="flex flex-col items-center justify-center min-h-screen py-2 bg-black text-white">
-            <div className="p-8 border border-zinc-800 rounded-lg bg-zinc-900 w-full max-w-md">
-                <h1 className="text-2xl font-bold mb-6 text-center">Sign Up</h1>
-                <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-                    <div className="flex flex-col gap-1">
-                        <label className="text-sm">Username</label>
-                        <input
-                            type="text"
-                            value={username}
-                            onChange={(e) => setUsername(e.target.value)}
-                            className="px-4 py-2 bg-black border border-zinc-800 rounded focus:outline-none focus:border-zinc-500"
-                            placeholder="Enter your username"
-                            required
-                        />
-                    </div>
-                    <div className="flex flex-col gap-1">
-                        <label className="text-sm">Email</label>
-                        <input
-                            type="email"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            className="px-4 py-2 bg-black border border-zinc-800 rounded focus:outline-none focus:border-zinc-500"
-                            placeholder="Enter your email"
-                            required
-                        />
-                    </div>
-                    <div className="flex flex-col gap-1">
-                        <label className="text-sm">Password</label>
-                        <input
-                            type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            className="px-4 py-2 bg-black border border-zinc-800 rounded focus:outline-none focus:border-zinc-500"
-                            placeholder="Enter your password"
-                            required
-                        />
-                    </div>
 
-                    {message && (
-                        <div className={`p-2 text-sm rounded ${isSuccess ? 'bg-green-900 text-green-200' : 'bg-red-900 text-red-200'}`}>
-                            {message}
-                        </div>
-                    )}
+      }
+    }
+    checkUsernameUnique()
+  }, [debouncedUsername])
 
-                    <button
-                        type="submit"
-                        disabled={isSubmitting}
-                        className="mt-4 px-4 py-2 bg-white text-black font-semibold rounded hover:bg-zinc-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                        {isSubmitting ? 'Signing Up...' : 'Sign Up'}
-                    </button>
-                </form>
-                <div className="mt-4 text-center text-sm">
-                    <p className="text-zinc-400">
-                        Already have an account?{' '}
-                        <Link href="/sign-in" className="text-white hover:underline">
-                            Sign in
-                        </Link>
-                    </p>
-                </div>
-            </div>
+  const onSubmit= async(data:z.infer<typeof signUpSchema>) => {
+    setIsSubmitting(true)
+    try {
+      const response=await axios.post<ApiRespone>('/api/sign-up',data)
+      toast.success("Success")
+      router.replace(`/verify-email/${username}`)
+      setIsSubmitting(false)
+
+      
+    } catch (error) {
+      console.log("Error in signup")
+        const axiosError = error as AxiosError<ApiRespone>;
+         let errorMessage=axiosError.response?.data.message
+         toast.error(errorMessage) 
+         
+          
+      
+    }
+    finally{
+        setIsSubmitting(false)
+    }
+
+  }
+
+  return (
+    <div className="flex justify-center items-center text-black min-h-screen bg-gray-100">
+      <div className="w-full max-w-md p-8 space-y-8 text-black bg-white rounded-lg shadow-md">
+        <div className="text-center">
+          <h1 className="text-4xl font-extrabold tracking-tight lg:text-5xl mb-6">
+            Join True Feedback
+          </h1>
+          <p className="mb-4">Sign up to start your anonymous adventure</p>
         </div>
-    );
+        <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+        <FormField
+          control={form.control}
+          name="username"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Username</FormLabel>
+              <FormControl>
+                <Input placeholder="username" {...field}
+                onChange={(e)=>{
+                  field.onChange(e)
+                  setUsername(e.target.value)
+                }} />
+              
+              </FormControl>
+                {
+                    isCheckingUsername && <Loader2 className='animate-spin'/>
+                }
+                <p className={`text-sm ${usernameMessage === "Username is unique" ? 
+                    'text-green-500' : 'text-red-500'}`}>
+                  {usernameMessage}
+                </p>
+               
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="email"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Email</FormLabel>
+              <FormControl>
+                <Input placeholder="email" {...field}
+               />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="password"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Password</FormLabel>
+              <FormControl>
+                <Input placeholder="Password" type="password" {...field}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <div className="flex justify-center">
+
+        <Button type="submit"  disabled={isSubmitting}>
+          {
+            isSubmitting?(
+               <>
+               <Loader2 className='mr-2 h-4 w-4 animate-spin'/> please wait
+               </>
+            ):('Signup')
+          }</Button>
+          </div>
+      </form>
+    </Form>
+        <div className="text-center mt-4">
+          <p>
+            Already a member?{' '}
+            <Link href="/sign-in" className="text-blue-600  hover:text-blue-800">
+              Sign in
+            </Link>
+          </p>
+        </div>
+
+      </div>
+    </div>
+  )
 }
+
+export default page
