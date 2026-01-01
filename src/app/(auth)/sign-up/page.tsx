@@ -40,9 +40,9 @@ const page = () => {
         setUsernameMesaage('')
         try {
           const res = await axios.get(`/api/check-username-unique?username=${debouncedUsername}`)
-          console.log(res)
-          console.log("response message",res.data.message)
-          
+          // console.log(res)
+          // console.log("response message",res.data.message)
+
           setUsernameMesaage(res.data.message)
         } catch (error) {
           const axiosError = error as AxiosError<ApiRespone>;
