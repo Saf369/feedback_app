@@ -17,8 +17,8 @@ export const nextAuthOptions: NextAuthOptions = {
         try {
           const user = await UserModel.findOne({
             $or: [
-              { email: credentials.email },
-              { username: credentials.username }
+              { email: credentials.identifier },
+              { username: credentials.identifier }
             ]
           })
           if (!user) {

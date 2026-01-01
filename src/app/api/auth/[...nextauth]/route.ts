@@ -1,5 +1,5 @@
-import NextAut from "next-auth"; 
+import NextAuth from "next-auth"; 
 import {nextAuthOptions} from "@/auth"
 
-const handler=NextAut(nextAuthOptions)
+const handler=NextAuth(nextAuthOptions)
 export {handler as GET,handler as POST}
