@@ -21,11 +21,10 @@ export default function RootLayout({
     <html lang="en" >
       <body  >
         <AuthProvider>
-          <div >
-            <Navbar/>
-              
+          <div className="flex flex-col min-h-screen">
+            <Navbar />
             {children}
-             <Toaster />
+            <Toaster />
           </div>
         </AuthProvider>
       </body>

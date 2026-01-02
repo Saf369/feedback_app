@@ -9,7 +9,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
     AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
+} from "@/src/components/ui/alert-dialog"
 import {
     Card,
     CardAction,
@@ -18,7 +18,7 @@ import {
     CardFooter,
     CardHeader,
     CardTitle,
-} from "@/components/ui/card"
+} from "@/src/components/ui/card"
 import { Button } from './ui/button'
 import { X } from 'lucide-react'
 import { Message } from '../model/User'
