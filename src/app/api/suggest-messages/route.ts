@@ -6,7 +6,7 @@ export async function POST(req: Request) {
   try {
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
-      contents: "Explain how AI works in a few words",
+      contents: "Create a list of 3 open-ended and engaging questions for an anonymous social messaging app. Format the output as a single string with questions separated by '||'.",
     });
 
     return new Response(JSON.stringify({

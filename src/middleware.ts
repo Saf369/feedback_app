@@ -21,7 +21,7 @@ export async function middleware(request: NextRequest) {
     // Case 2: User is NOT authenticated and trying to access protected pages (dashboard)
     // Redirect them to sign-in
     if (!token && url.pathname.startsWith('/dashboard')) {
-        return NextResponse.redirect(new URL('/sign-in', request.url));
+        return NextResponse.redirect(new URL('/', request.url));
     }
 
     // Allow all other requests to proceed

@@ -25,16 +25,18 @@ export async function POST(request:Request){
 
             },{status:403})
           }
-
+        
           const newMessage={content,createdAt:new Date() }
           user.messages.push(newMessage as Message)
           await user.save()
+          console.log(newMessage)
          return Response.json({
               success: true,
               message: "message sent successfully"
           }, {
               status: 200
           }) 
+         
           
 
     
