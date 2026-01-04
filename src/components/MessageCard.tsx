@@ -10,21 +10,13 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
 } from "@/src/components/ui/alert-dialog"
-import {
-    Card,
-    CardAction,
-    CardContent,
-    CardDescription,
-    CardFooter,
-    CardHeader,
-    CardTitle,
-} from "@/src/components/ui/card"
 import { Button } from './ui/button'
 import { X } from 'lucide-react'
 import { Message } from '../model/User'
 import axios from 'axios'
 import { ApiRespone } from '../types/ApiRespone'
 import { toast } from 'sonner'
+import { Card, CardContent, CardHeader, CardTitle } from './ui/card'
 
 type MessageCardProps = {
     message: Message
@@ -48,36 +40,34 @@ const MessageCard = ({ message, onMessageDelete }: MessageCardProps) => {
         }
     }
     return (
-        <Card>
+        <Card className="card-bordered">
             <CardHeader>
-                <CardTitle>Card Title</CardTitle>
-                <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                        <Button variant="outline"><X className='w-5 h-5' /></Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                        <AlertDialogHeader>
-                            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                This action cannot be undone. This will permanently delete your
-                                account and remove your data from our servers.
-                            </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={handleDeleteConfirm}>Continue</AlertDialogAction>
-                        </AlertDialogFooter>
-                    </AlertDialogContent>
-                </AlertDialog>
-                <CardDescription>Card Description</CardDescription>
-                <CardAction>Card Action</CardAction>
+                <div className="flex justify-between items-center">
+                    <CardTitle className="text-lg font-semibold">{message.content}</CardTitle>
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button variant='destructive' className="w-10 h-10 p-0"><X className='w-5 h-5' /></Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This action cannot be undone. This will permanently delete this message.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={handleDeleteConfirm}>Continue</AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                </div>
+                <div className="text-sm text-muted-foreground">
+                    {new Date(message.createdAt).toLocaleString()}
+                </div>
             </CardHeader>
             <CardContent>
-                <p>Card Content</p>
             </CardContent>
-            <CardFooter>
-                <p>Card Footer</p>
-            </CardFooter>
         </Card>
     )
 }

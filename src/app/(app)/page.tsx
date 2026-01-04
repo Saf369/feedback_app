@@ -29,11 +29,11 @@ export default function Home() {
   const form = useForm<FormValues>()
   const params = useParams()
   const username = params.username
-  const {data:session}=useSession()
+  const { data: session } = useSession()
 
   const onSubmit = async (data: FormValues) => {
-    
-    if(!session){
+
+    if (!session) {
       signIn()
       return
     }
@@ -43,35 +43,35 @@ export default function Home() {
         username,
         content: data.content
       })
-       form.reset()
+      form.reset()
     } catch (error) {
       console.log("Error sending messages")
       const axiosError = error as AxiosError<ApiRespone>;
-         let errorMessage=axiosError.response?.data.message
-         toast.error(errorMessage) 
-         
+      let errorMessage = axiosError.response?.data.message
+      toast.error(errorMessage)
+
     }
-    finally{
+    finally {
       setIsLoading(false)
     }
   }
 
   return (
-    <main className="grow flex flex-col items-center justify-center bg-gray-950 text-white min-h-screen overflow-hidden relative">
+    <main className="grow flex flex-col items-center justify-center bg-black text-white min-h-screen overflow-hidden relative">
       <section className="relative w-full py-20 md:py-32 flex flex-col items-center justify-center text-center px-4 overflow-hidden">
         {/* Background Gradients */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-purple-600/30 rounded-full mix-blend-screen filter blur-[100px] opacity-50 z-0 pointer-events-none"></div>
-        <div className="absolute bottom-0 right-0 w-[800px] h-[600px] bg-blue-600/20 rounded-full mix-blend-screen filter blur-[80px] opacity-40 z-0 pointer-events-none"></div>
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-white/5 rounded-full mix-blend-screen filter blur-[100px] opacity-50 z-0 pointer-events-none"></div>
+        <div className="absolute bottom-0 right-0 w-[800px] h-[600px] bg-zinc-800/20 rounded-full mix-blend-screen filter blur-[80px] opacity-40 z-0 pointer-events-none"></div>
 
         <div className="relative z-10 max-w-4xl mx-auto space-y-6 animate-fade-in-up">
           <div className="inline-flex items-center rounded-full border border-gray-700 bg-gray-900/50 backdrop-blur-xl px-3 py-1 text-sm text-gray-400 mb-4 hover:bg-gray-800 transition-colors cursor-default">
-            <span className="flex h-2 w-2 rounded-full bg-blue-500 mr-2"></span>
+            <span className="flex h-2 w-2 rounded-full bg-white mr-2"></span>
             v1.0 is now live
           </div>
 
           <h1 className="text-5xl md:text-7xl lg:text-8xl font-extrabold tracking-tighter leading-tight">
             Dive into your <br className="hidden md:block" />
-            <span className="text-transparent bg-clip-text bg-linear-to-r from-blue-400 via-purple-500 to-pink-500">
+            <span className="text-transparent bg-clip-text bg-linear-to-r from-white via-stone-400 to-stone-600">
               Feedback
             </span>
           </h1>
@@ -98,10 +98,10 @@ export default function Home() {
           <input
             type="text"
             placeholder="Write anonymous feedback..."
-            className="w-full px-6 py-4 bg-gray-900/50 border border-gray-700 rounded-full text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition-all backdrop-blur-xl"
+            className="w-full px-6 py-4 bg-gray-900/50 border border-gray-700 rounded-full text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-gray-500/50 transition-all backdrop-blur-xl"
             {...form.register('content')}
           />
-          <Button onClick={form.handleSubmit(onSubmit)} disabled={isLoading} className="absolute right-2 top-1/2 -translate-y-1/2 bg-purple-600 hover:bg-purple-500 text-white px-5 py-2 rounded-full text-sm font-bold transition-all duration-200 active:scale-95 shadow-lg shadow-purple-500/25">
+          <Button onClick={form.handleSubmit(onSubmit)} disabled={isLoading} className="absolute right-2 top-1/2 -translate-y-1/2 bg-white hover:bg-gray-200 text-black px-5 py-2 rounded-full text-sm font-bold transition-all duration-200 active:scale-95 shadow-lg shadow-white/10">
             Send
           </Button>
 
@@ -126,12 +126,12 @@ export default function Home() {
                 <div className="p-1 h-full">
                   <Card className="h-full bg-gray-900/40 border-gray-800 backdrop-blur-md hover:bg-gray-800/60 transition-colors duration-300">
                     <CardHeader>
-                      <CardTitle className="text-xl text-blue-400 font-bold">{message.title}</CardTitle>
+                      <CardTitle className="text-xl text-white font-bold">{message.title}</CardTitle>
                     </CardHeader>
                     <CardContent className="flex flex-col justify-between h-[150px]">
                       <span className="text-gray-300 font-medium leading-relaxed">"{message.content}"</span>
                       <div className="text-sm text-gray-500 mt-4 flex items-center">
-                        <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                        <div className="w-2 h-2 bg-white rounded-full mr-2"></div>
                         Verified User
                       </div>
                     </CardContent>
